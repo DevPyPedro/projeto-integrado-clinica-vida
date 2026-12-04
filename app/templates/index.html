@@ -3,12 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Clínica Vida</title>
+  <title>Clínica Vida+</title>
 </head>
 <body>
   <main>
-    <h1>Clínica Vida</h1>
-    <p>Aplicação Flask inicializada com sucesso.</p>
+    <h1>Sistema Clínica Vida+</h1>
+    <form id="patient-form">
+      <input name="name" placeholder="Nome do paciente" required>
+      <input name="age" type="number" min="1" max="130" placeholder="Idade" required>
+      <input name="phone" placeholder="Telefone" required>
+      <button>Cadastrar paciente</button>
+    </form>
+    <input id="search" placeholder="Buscar por nome">
+    <button onclick="load()">Buscar</button>
+    <h2>Estatísticas</h2><p id="stats">Carregando...</p>
+    <h2>Pacientes cadastrados</h2><ul id="patients"></ul>
   </main>
+  <script>
+    async function load() { const q = document.getElementById('search').value; const [p, s] = await Promise.all([fetch('/api/patients?name='+encodeURIComponent(q)).then(r=>r.json()), fetch('/api/statistics').then(r=>r.json())]); document.getElementById('patients').innerHTML = p.map(x => `<li>${x.name} — ${x.age} anos — ${x.phone}</li>`).join('') || '<li>Nenhum paciente.</li>'; document.getElementById('stats').textContent = `Total: ${s.total} | Idade média: ${s.average_age} | Mais novo: ${s.youngest?.name || '-'} | Mais velho: ${s.oldest?.name || '-'}`; }
+    document.getElementById('patient-form').onsubmit = async e => { e.preventDefault(); const data = Object.fromEntries(new FormData(e.target)); const r = await fetch('/api/patients', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}); if (!r.ok) return alert((await r.json()).error); e.target.reset(); load(); }; load();
+  </script>
 </body>
 </html>
