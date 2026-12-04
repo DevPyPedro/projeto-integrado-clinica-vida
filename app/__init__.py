@@ -2,14 +2,11 @@
 
 
 def create_app():
+    from pathlib import Path
+    from .repository import PatientRepository
+    from .routes import bp
     app = Flask(__name__)
 
-    @app.get("/")
-    def home():
-        return render_template("index.html")
-
-    @app.get("/health")
-    def health():
-        return {"status": "ok"}
-
+    app.extensions["patient_repository"] = PatientRepository(Path(app.instance_path) / "patients.json")
+    app.register_blueprint(bp)
     return app
