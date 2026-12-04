@@ -8,8 +8,10 @@ Desenvolvimento de uma plataforma de saúde. Este repositório contém uma estru
 .
 ├── app/
 │   ├── __init__.py          # fábrica da aplicação e rotas iniciais
-│   └── templates/
-│       └── index.html       # página inicial
+│   ├── repository.py         # persistência transacional em JSON
+│   ├── routes.py             # interface web e API
+│   └── templates/index.html  # cadastro, busca, lista e estatísticas
+├── instance/patients.json   # banco local (gerado automaticamente)
 ├── requirements.txt         # dependências Python
 └── README.md
 ```
@@ -42,6 +44,16 @@ python -m flask --app app run --debug
 ```
 
 Abra <http://127.0.0.1:5000/> no navegador. A rota `/health` responde `{"status":"ok"}` para uma verificação rápida. Para parar o servidor, use `Ctrl+C` no terminal.
+
+## Funcionalidades do Passo 2
+
+A tela permite cadastrar nome, idade e telefone, buscar por nome, listar pacientes e visualizar total, idade média, paciente mais novo e mais velho. A API também pode ser usada diretamente:
+
+- `POST /api/patients` com `{"name":"João Silva","age":45,"phone":"(11) 99999-9999"}`
+- `GET /api/patients` ou `GET /api/patients?name=joão`
+- `GET /api/statistics`
+
+O arquivo `instance/patients.json` segue um modelo OLTP simples: uma coleção de registros de pacientes com `id` único, atributos da entidade (`name`, `age`, `phone`) e auditoria (`created_at`, `updated_at`). Cada cadastro é validado e gravado por substituição atômica do arquivo.
 
 ## Próximos passos
 
